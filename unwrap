@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Unwrap soft line breaks from terminal output into clean paragraphs for pasting into Slack."""
+
+import sys
+
+TABLE_CHARS = set('│├┌└┬┼─┐┤┘┴┼╔╗╚╝╠╣╦╩╬═║')
+
+def is_table_line(s):
+    return any(c in TABLE_CHARS for c in s)
+
+def unwrap(text):
+    lines = text.split('\n')
+    paragraphs = []
+    current = []
+
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            if current:
+                paragraphs.append(' '.join(current))
+                current = []
+            paragraphs.append('')
+        elif is_table_line(stripped):
+            if current:
+                paragraphs.append(' '.join(current))
+                current = []
+            paragraphs.append(stripped)
+        elif stripped.startswith('- ') and current:
+            paragraphs.append(' '.join(current))
+            current = [stripped]
+        else:
+            current.append(stripped)
+
+    if current:
+        paragraphs.append(' '.join(current))
+
+    result = '\n'.join(paragraphs).strip()
+    while '\n\n\n' in result:
+        result = result.replace('\n\n\n', '\n\n')
+    return result
+
+if __name__ == '__main__':
+    if len(sys.argv) > 1:
+        with open(sys.argv[1]) as f:
+            text = f.read()
+    else:
+        text = sys.stdin.read()
+
+    print(unwrap(text))
