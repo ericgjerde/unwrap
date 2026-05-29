@@ -1,47 +1,46 @@
 # unwrap
 
-A tiny Python script that unwraps soft line breaks from terminal output into
-clean paragraphs — useful for pasting Claude Code / ChatGPT / other wrapped
-terminal output into Slack, email, docs, etc. without the ugly mid-sentence
-line breaks.
+A tiny, zero-dependency Python script that unwraps soft line breaks from
+terminal output into clean paragraphs — perfect for pasting Claude Code,
+ChatGPT, or other wrapped terminal text into Slack, email, or docs without the
+ugly mid-sentence line breaks.
 
-- Reads from stdin (or a file path argument)
-- Joins hard-wrapped lines back into paragraphs
-- Preserves blank lines, bullet lists, and box-drawing table rows
-- Zero dependencies — just Python 3
+It joins hard-wrapped lines back into flowing paragraphs while preserving blank
+lines, bullet lists, and box-drawing tables.
 
-## Install
+## Quick install (macOS)
 
-Requires Python 3 (already on macOS and most Linux distros).
-
-### Option 1: Manual (recommended)
-
-Clone the repo and copy the script onto your `PATH`:
+Download the installer, unzip, and run it:
 
 ```sh
-git clone https://github.com/ericgjerde/unwrap.git
-cd unwrap
-install -m 755 unwrap ~/.local/bin/unwrap
+curl -L -o unwrap-installer.zip \
+  https://github.com/ericgjerde/unwrap/releases/latest/download/unwrap-installer.zip
+unzip unwrap-installer.zip
+cd unwrap-installer
+./install.sh
+source ~/.zshrc
 ```
 
-Make sure `~/.local/bin` is on your `PATH`. If it isn't, add this to your
-`~/.zshrc` or `~/.bashrc`:
+The installer:
 
-```sh
-export PATH="$HOME/.local/bin:$PATH"
-```
+- copies `unwrap` to `~/.local/bin`
+- ensures `~/.local/bin` is on your `PATH`
+- adds the `qwe` clipboard alias to `~/.zshrc`
 
-### Option 2: Makefile
+Re-running it is safe (idempotent), and `./uninstall.sh` reverses everything.
 
-```sh
-git clone https://github.com/ericgjerde/unwrap.git
-cd unwrap
-make install              # installs to ~/.local/bin
-# or
-sudo make install PREFIX=/usr/local   # system-wide
-```
+> Requires Python 3, which macOS provides through the Xcode command line tools.
+> If `python3` is missing, run `xcode-select --install`.
 
-Uninstall with `make uninstall` (uses the same `PREFIX`).
+## The `qwe` workflow
+
+The whole reason this exists. Once installed:
+
+1. Copy some messy, wrapped terminal text.
+2. Run `qwe` in any terminal.
+3. Paste — clean paragraphs.
+
+`qwe` is just `pbpaste | unwrap | pbcopy`.
 
 ## Usage
 
@@ -55,37 +54,32 @@ line breaks" | unwrap
 unwrap notes.txt
 ```
 
-### macOS clipboard alias
+## Manual install
 
-The reason this exists. Add to your `~/.zshrc`:
+If you'd rather skip the installer script:
 
 ```sh
+git clone https://github.com/ericgjerde/unwrap.git
+cd unwrap
+make install            # copies unwrap to ~/.local/bin
+```
+
+Then add to your `~/.zshrc` yourself:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
 alias qwe='pbpaste | unwrap | pbcopy'
 ```
 
-Now copy messy wrapped text, run `qwe`, and paste clean paragraphs.
-
-### Linux clipboard alias
-
-With [`xclip`](https://github.com/astrand/xclip):
-
-```sh
-alias qwe='xclip -selection clipboard -o | unwrap | xclip -selection clipboard'
-```
-
-Or with [`wl-clipboard`](https://github.com/bugaevc/wl-clipboard) (Wayland):
-
-```sh
-alias qwe='wl-paste | unwrap | wl-copy'
-```
+Uninstall with `make uninstall`.
 
 ## How it works
 
 - Blank lines separate paragraphs and are preserved.
-- Lines containing box-drawing characters (`│├┌└─` etc.) are kept verbatim so
+- Lines containing box-drawing characters (`│├┌└─` etc.) are kept verbatim, so
   tables don't get smooshed.
-- Lines starting with `- ` start a new bullet.
-- Everything else gets joined with a single space.
+- Lines starting with `- ` begin a new bullet.
+- Everything else is joined with a single space.
 
 ## License
 
